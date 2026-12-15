@@ -1,10 +1,10 @@
-case,tool,version,execution_date,software,release,outcome,source
-arangodb,syft,1.57.2,2026-12-15,ArangoDB,3.12.13,Exact release evidenced by package record and installed paths,outputs/arangodb/syft.json
-arangodb,trivy,0.77.0,2026-12-15,ArangoDB,3.12.13,No qualifying identity or canonical payload evidence in examined SBOM,outputs/arangodb/trivy.json
-arangodb,cdxgen,13.9.0,,ArangoDB,3.12.13,NOT_COLLECTED,
-spark,syft,1.57.2,2026-12-15,Spark,4.3.0,Installed distribution supported by versioned first-party JARs and provenance,outputs/spark/syft.json
-spark,trivy,0.77.0,,Spark,4.3.0,NOT_COLLECTED,
-spark,cdxgen,13.9.0,,Spark,4.3.0,NOT_COLLECTED,
-eggdrop,syft,1.57.2,2026-12-15,Eggdrop,1.10.2,No qualifying identity or canonical payload evidence in examined SBOM,outputs/eggdrop/syft.json
-eggdrop,trivy,0.77.0,2026-12-15,Eggdrop,1.10.2,No qualifying identity or canonical payload evidence in examined SBOM,outputs/eggdrop/trivy.json
-eggdrop,cdxgen,13.9.0,2026-12-15,Eggdrop,1.10.2,No qualifying identity or canonical payload evidence in examined SBOM,outputs/eggdrop/cdxgen.json
+case,tool,version,execution_date,software,release,outcome,source,execution_environment,run_url
+arangodb,syft,1.57.2,2026-12-15,ArangoDB,3.12.13,Exact release evidenced by package record and installed paths,outputs/arangodb/syft.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+arangodb,trivy,0.77.0,2026-12-15,ArangoDB,3.12.13,Exact installed release not established; unversioned application/helper records found,outputs/arangodb/trivy.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+arangodb,cdxgen,13.9.0,2026-12-15,ArangoDB,3.12.13,File records found; exact installed release not established,outputs/arangodb/cdxgen.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+spark,syft,1.57.2,2026-12-15,Spark,4.3.0,Installed distribution supported by versioned first-party JARs and installed paths,outputs/spark/syft.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+spark,trivy,0.77.0,2026-12-15,Spark,4.3.0,Installed distribution supported by versioned first-party JARs and installed paths,outputs/spark/trivy.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+spark,cdxgen,13.9.0,2026-12-15,Spark,4.3.0,"Modules found, distribution not identified from examined records and locators",outputs/spark/cdxgen.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+eggdrop,syft,1.57.2,2026-12-15,Eggdrop,1.10.2,No qualifying identity or canonical payload evidence in examined SBOM,outputs/eggdrop/syft.json,Existing laptop (local sample),
+eggdrop,trivy,0.77.0,2026-12-15,Eggdrop,1.10.2,No qualifying identity or canonical payload evidence in examined SBOM,outputs/eggdrop/trivy.json,Existing laptop (local sample),
+eggdrop,cdxgen,13.9.0,2026-12-15,Eggdrop,1.10.2,No qualifying identity or canonical payload evidence in examined SBOM,outputs/eggdrop/cdxgen.json,Existing laptop (local sample),

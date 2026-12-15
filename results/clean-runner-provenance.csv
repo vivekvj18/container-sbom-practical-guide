@@ -1,0 +1,7 @@
+image,tool,version,start_utc,status,total,file,non_file,compositions,sha256,run_url
+arangodb,syft,1.57.2,2026-12-15T05:43:30Z,COMPLETE,758,355,403,0,524524a40dd617a2363bfc32c49cf7a7394c798e25da18f3c0880f37950b6de5,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+arangodb,trivy,0.77.0,2026-12-15T05:44:22Z,COMPLETE,404,0,404,0,3d0861b9d171c6218b889959ae430da640f013de2a727c268b622399435e562c,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+arangodb,cdxgen,13.9.0,2026-12-15T05:58:57Z,COMPLETE,670,261,409,0,a23f07cd7e10af835ae76bc7d72d7c7f979ff480db0cd169e3b43ddb196f03ef,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+spark,syft,1.57.2,2026-12-15T05:45:00Z,COMPLETE,13034,12251,783,0,231608e1f91966dd2ed8508cea0ca2e1d15b194297ecba53b1ff1facef44299b,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+spark,trivy,0.77.0,2026-12-15T05:59:00Z,COMPLETE,779,0,779,0,bcecded384c44a612b36c7a41d99b20caaacbbdf02ac8d9d382fbc03b0e2744c,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+spark,cdxgen,13.9.0,2026-12-15T05:59:55Z,COMPLETE,9275,8230,1045,0,f11ca5948d98e70a72cfcf621919d510d5347be780988299cb46777fa8b557ea,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444

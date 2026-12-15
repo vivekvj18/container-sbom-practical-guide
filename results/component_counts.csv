@@ -1,10 +1,10 @@
-case,tool,version,execution_date,status,total,file,non_file,schema_valid,source
-arangodb,syft,1.57.2,2026-12-15,COMPLETED,758,355,403,true,outputs/arangodb/syft.json
-arangodb,trivy,0.77.0,2026-12-15,COMPLETED,404,0,404,true,outputs/arangodb/trivy.json
-arangodb,cdxgen,13.9.0,,NOT_COLLECTED,,,,,
-spark,syft,1.57.2,2026-12-15,COMPLETED,13034,12251,783,true,outputs/spark/syft.json
-spark,trivy,0.77.0,,NOT_COLLECTED,,,,,
-spark,cdxgen,13.9.0,,NOT_COLLECTED,,,,,
-eggdrop,syft,1.57.2,2026-12-15,COMPLETED,1129,1098,31,true,outputs/eggdrop/syft.json
-eggdrop,trivy,0.77.0,2026-12-15,COMPLETED,31,0,31,true,outputs/eggdrop/trivy.json
-eggdrop,cdxgen,13.9.0,2026-12-15,COMPLETED,529,491,38,true,outputs/eggdrop/cdxgen.json
+case,tool,version,execution_date,status,total,file,non_file,schema_valid,source,execution_environment,run_url
+arangodb,syft,1.57.2,2026-12-15,COMPLETED,758,355,403,true,outputs/arangodb/syft.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+arangodb,trivy,0.77.0,2026-12-15,COMPLETED,404,0,404,true,outputs/arangodb/trivy.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+arangodb,cdxgen,13.9.0,2026-12-15,COMPLETED,670,261,409,true,outputs/arangodb/cdxgen.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+spark,syft,1.57.2,2026-12-15,COMPLETED,13034,12251,783,true,outputs/spark/syft.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161
+spark,trivy,0.77.0,2026-12-15,COMPLETED,779,0,779,true,outputs/spark/trivy.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+spark,cdxgen,13.9.0,2026-12-15,COMPLETED,9275,8230,1045,true,outputs/spark/cdxgen.json,GitHub-hosted Ubuntu 24.04 x64,https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444
+eggdrop,syft,1.57.2,2026-12-15,COMPLETED,1129,1098,31,true,outputs/eggdrop/syft.json,Existing laptop (local sample),
+eggdrop,trivy,0.77.0,2026-12-15,COMPLETED,31,0,31,true,outputs/eggdrop/trivy.json,Existing laptop (local sample),
+eggdrop,cdxgen,13.9.0,2026-12-15,COMPLETED,529,491,38,true,outputs/eggdrop/cdxgen.json,Existing laptop (local sample),

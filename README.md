@@ -8,7 +8,9 @@ Generate CycloneDX inventories for ArangoDB and Spark, then inspect package reco
 | Spark 4.3.0 | docker.io/library/spark@sha256:7e8d9d0b98bac4c7d1c681306af9e238a7953f21996a271bd8e391e091c4b868 |
 | Eggdrop 1.10.2 | docker.io/library/eggdrop@sha256:415d2db1cd5cf377e4aa64d83eb9b2ac395c5daf41168cbbd68a18967b131959 |
 
-The six sample JSONs in [outputs](outputs/) were generated on **15 December 2026** on an existing laptop from checksum-verified archives. These are three headline scans and three supplemental Eggdrop scans. ArangoDB cdxgen, Spark Trivy and Spark cdxgen are pending. Counts for uncollected cells are blank in the sample CSVs. Five exported SBOMs replace a local archive name in the metadata component with the pinned public image reference. An export leaves inventory records and image filesystem locators intact. [Sample counts](results/component_counts.csv), [sample observations](results/identification_results.csv)
+The nine JSONs in [outputs](outputs/) were generated on **15 December 2026**. The six ArangoDB/Spark files are unchanged, byte-for-byte outputs from successful jobs on fresh GitHub-hosted Ubuntu 24.04 x64 runners. The three Eggdrop files are supplemental local-laptop samples, not clean-runner results; their existing export metadata is preserved. Each of the six hosted results has a successful CycloneDX 1.7 validation record. The [counts](results/component_counts.csv), [identification observations](results/identification_results.csv) and [hosted-run provenance and output hashes](results/clean-runner-provenance.csv) distinguish the execution environments.
+
+The hosted results come from two runs: [run 1](https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49473126161) (successful ArangoDB Syft, ArangoDB Trivy and Spark Syft jobs; the overall run failed) and [run 2](https://github.com/vivekvj18/container-sbom-practical-guide/actions/runs/49475343444) (successful ArangoDB cdxgen, Spark Trivy and Spark cdxgen jobs after validator and storage-preflight fixes). Temporary archive and extraction paths are retained as emitted by the scanners. The published JSONs and provenance remain usable after workflow artifacts expire.
 
 ## Inspect the provided samples
 
@@ -36,13 +38,13 @@ Use a new output directory when selecting `syft`, `trivy`, `cdxgen` or `all`. Ea
 
 ## Verify on GitHub Actions
 
-Under **Actions → OSFY clean-runner SBOM reproduction → Run workflow**, select **missing** to run the three outstanding cells. Select **all** to run the full six-cell ArangoDB/Spark comparison on fresh runners. Jobs use separate workspaces and caches. There is no automatic trigger on push. On the run page, download the corresponding `osfy-<image>-<scanner>` artifacts and keep their folders intact. Each successful artifact includes raw output, checksums, scanner version evidence, storage measurements, commands and logs, schema validation and the inspection output. Failed preflights preserve their available logs and do not count as collected cells.
+Under **Actions → OSFY clean-runner SBOM reproduction → Run workflow**, select **missing** to repeat the three cells retried in run 2. Select **all** to run the full six-cell ArangoDB/Spark comparison on fresh runners. Jobs use separate workspaces and caches. There is no automatic trigger on push. On the run page, download the corresponding `osfy-<image>-<scanner>` artifacts and keep their folders intact. Each successful artifact includes raw output, checksums, scanner version evidence, storage measurements, commands and logs, schema validation and the inspection output. Failed preflights preserve their available logs and do not count as collected cells.
 
 ```bash
 python3 commands/collect-results.py artifacts collected
 ```
 
-The collector writes graph-ready counts and evidence JSON and exits nonzero if any clean-runner cell is missing. Separate successful runs can be downloaded into the same artifact parent directory if their cell names are distinct. Use a fresh result directory for each collection. GitHub Actions evidence and sample JSONs are separate data sources.
+The collector writes graph-ready counts and evidence JSON and exits nonzero if any clean-runner cell is missing. Separate successful runs can be downloaded into the same artifact parent directory if their cell names are distinct. Use a fresh result directory for each collection. The collector processes downloaded artifacts; the six hosted JSONs shipped here are identical to the corresponding successful artifact outputs. Eggdrop local samples are not part of that collector.
 
 ## Redistribution
 

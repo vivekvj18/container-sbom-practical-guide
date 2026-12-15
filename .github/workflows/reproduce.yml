@@ -85,6 +85,19 @@ jobs:
           sha256sum -c SHA256SUMS
           bash commands/install-tools.sh "$OSFY_TOOLS_DIR" > "$JOB_DIR/evidence/install.log" 2>&1
           cp "$OSFY_TOOLS_DIR/TOOL_SHA256SUMS" "$JOB_DIR/evidence/"
+          # On fresh hosted runners only: discard verified installer archives and
+          # binaries not used by the Spark/Trivy cell. Keep all install hashes,
+          # versions and the Trivy binary. Do not touch Docker or lower any gate.
+          if [[ "$CASE_ID/$SCANNER" == spark/trivy ]]; then
+            {
+              echo 'Before removing unused installer files:'
+              df -PB1 "$RUNNER_TEMP"
+              du -b "$OSFY_TOOLS_DIR/"{syft.tar.gz,trivy.tar.gz,syft,cdxgen}
+              rm -- "$OSFY_TOOLS_DIR/"{syft.tar.gz,trivy.tar.gz,syft,cdxgen}
+              echo 'After removing unused installer files:'
+              df -PB1 "$RUNNER_TEMP"
+            } >> "$JOB_DIR/evidence/install.log" 2>&1
+          fi
       - name: Acquire and scan the pinned image with the reader's command
         shell: bash
         run: |
@@ -93,16 +106,16 @@ jobs:
         shell: bash
         run: |
           evidence="$JOB_DIR/cell/evidence"
-          bash commands/inspect-sboms.sh "$evidence/$SCANNER.json" > "$evidence/observations.json"
-          python3 -m venv "$JOB_DIR/verify"
-          "$JOB_DIR/verify/bin/pip" --disable-pip-version-check --no-cache-dir install jsonschema==4.25.1
-          "$JOB_DIR/verify/bin/python" commands/validate-sbom.py "$evidence/$SCANNER.json" \
-            "$JOB_DIR/schemas" > "$evidence/schema-validation.json"
           jq -n --arg case_id "$CASE_ID" --arg tool "$SCANNER" --arg run_id "$GITHUB_RUN_ID" \
             --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --arg image "${ImageOS:-unknown}" --arg runner_version "${ImageVersion:-unknown}" --arg commit "$GITHUB_SHA" \
             '{case:$case_id,tool:$tool,run_id:$run_id,run_url:$url,runner_image:$image,runner_version:$runner_version,commit:$commit}' \
             > "$evidence/run.json"
+          bash commands/inspect-sboms.sh "$evidence/$SCANNER.json" > "$evidence/observations.json"
+          python3 -m venv "$JOB_DIR/verify"
+          "$JOB_DIR/verify/bin/pip" --disable-pip-version-check --no-cache-dir install jsonschema==4.25.1
+          "$JOB_DIR/verify/bin/python" commands/validate-sbom.py "$evidence/$SCANNER.json" \
+            "$JOB_DIR/schemas" > "$evidence/schema-validation.json"
       - name: Stage scan evidence
         if: always()
         shell: bash

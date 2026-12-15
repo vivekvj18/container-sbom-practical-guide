@@ -1,5 +1,5 @@
 705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da  ./.gitattributes
-27971bfe9da622ce6a3cc6aed54388ff9ee7d6040d28ead74dac7980e47cf7ef  ./.github/workflows/reproduce.yml
+7cbd1a8270e2a1dd8999e257386c27e0b3b696b5f4e9b99065b346a29b8c5ea2  ./.github/workflows/reproduce.yml
 3a87e5db339658c40a4784f2e2cbc59f3925040e7b4e066eb164ae80b33741a4  ./.gitignore
 694a53529ed27f785cd6e1a520d934800fc3be15627495491c91861ad72f6703  ./README.md
 c8be4ada01371288fe726052b5d48b50e9516e44a698899e7616886f1313f314  ./commands/collect-results.py
@@ -10,8 +10,8 @@ cbf18b5f008ec55fe7edf460eef15811199e75624979438e595ab881697dc7bb  ./commands/sca
 a3236721d5d9d66ae2585ceedabe12748ec45d313a355499332dea1f71061a10  ./commands/scan-spark.sh
 dd8070c7d1093d2f43d0827ccbe8ecd1a000b91eb64da9a31cfe3795ff6fc7e4  ./commands/stage-artifact.py
 610d623b8cf88b9bf77282d008abf9573ef42e50825a07941703c0e31dd857b3  ./commands/trivy-java-manifest.json
-8d1cef98416881a81c510a7dcd65b049160bb748ff432c5ae73caa9de057df4e  ./commands/validate-sbom.py
-699ea731ecdd7487793f8ce8a81c59fe5c5f71983334138637b41af3ce966a88  ./environment.md
+5bcf0a430ad137c7ee0ce7ff315573707a1229af8701b0d6ddc4e44bbdc3d7de  ./commands/validate-sbom.py
+e84f5a766951afa7a415997ab462a9085c53700f1d85c8ba64240eb1e82eaa3e  ./environment.md
 f36188a194c40d54a0cdc58acbd6f06fc7ea0892700bbd9a3b221ea3b87673f8  ./outputs/arangodb/syft.json
 ced9784950858b2bebe02a13781c1130ebe19c725c32e917dddb11a4881004e2  ./outputs/arangodb/trivy.json
 515993dfef12c768e4cc6f514c1d2b795fb1f2f388f2001894e81461e5bc6eff  ./outputs/eggdrop/cdxgen.json

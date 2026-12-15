@@ -6,7 +6,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from jsonschema import Draft7Validator, RefResolver
+from jsonschema import Draft7Validator
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT7
 
 REVISION = "5fee6af48d43c751dc6a5b31138f06af2b10bac5"
 BASE = f"https://raw.githubusercontent.com/CycloneDX/specification/{REVISION}/schema"
@@ -18,8 +20,19 @@ FILES = {
 }
 
 
-def reject_remote(uri):
-    raise ValueError(f"Unpinned schema reference: {uri}")
+def make_validator(store):
+    # Resolve each reference in its own schema resource, including after oneOf.
+    # Registry has no automatic remote retrieval; only checksum-pinned resources
+    # supplied by main() are available.
+    registry = Registry().with_resources(
+        (uri, Resource.from_contents(schema, default_specification=DRAFT7))
+        for uri, schema in store.items()
+    )
+    return Draft7Validator(
+        store["http://cyclonedx.org/schema/bom-1.7.schema.json"],
+        registry=registry,
+        format_checker=Draft7Validator.FORMAT_CHECKER,
+    )
 
 
 def main():
@@ -38,17 +51,10 @@ def main():
         path.write_bytes(payload)
         for protocol in ("http", "https"):
             store[f"{protocol}://cyclonedx.org/schema/{filename}"] = json.loads(payload)
-    schema = store["http://cyclonedx.org/schema/bom-1.7.schema.json"]
     document = json.loads(bom.read_bytes())
     if (document.get("bomFormat"), document.get("specVersion")) != ("CycloneDX", "1.7"):
         raise ValueError("Expected CycloneDX 1.7")
-    validator = Draft7Validator(
-        schema,
-        resolver=RefResolver.from_schema(
-            schema, store=store, handlers={p: reject_remote for p in ("http", "https")}
-        ),
-        format_checker=Draft7Validator.FORMAT_CHECKER,
-    )
+    validator = make_validator(store)
     error = next(validator.iter_errors(document), None)
     result = {"valid": error is None, "schema_revision": REVISION, "schema_sha256": FILES}
     if error is not None:

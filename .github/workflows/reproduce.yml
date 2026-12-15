@@ -1,0 +1,121 @@
+name: OSFY clean-runner SBOM reproduction
+
+on:
+  workflow_dispatch:
+    inputs:
+      scans:
+        description: Scan selection
+        type: choice
+        default: missing
+        options:
+          - missing
+          - all
+          - arangodb-cdxgen
+          - spark-trivy
+          - spark-cdxgen
+
+permissions:
+  contents: read
+
+concurrency:
+  group: osfy-clean-reproduction-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - id: select
+        env:
+          SCANS: ${{ inputs.scans }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          missing = ["arangodb-cdxgen", "spark-trivy", "spark-cdxgen"]
+          all_cells = missing + ["arangodb-syft", "arangodb-trivy", "spark-syft"]
+          selection = os.environ["SCANS"]
+          if selection not in ["missing", "all", *missing]:
+              raise SystemExit("Invalid scan selection")
+          cells = missing if selection == "missing" else all_cells if selection == "all" else [selection]
+          print("matrix=" + json.dumps({"include": [
+              dict(zip(("image", "scanner"), cell.split("-"))) for cell in cells
+          ]}))
+          PY
+
+  reproduce:
+    name: ${{ matrix.image }} / ${{ matrix.scanner }}
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    env:
+      CASE_ID: ${{ matrix.image }}
+      SCANNER: ${{ matrix.scanner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record runner environment and install checked releases
+        shell: bash
+        run: |
+          export OSFY_TOOLS_DIR="$RUNNER_TEMP/osfy-tools" JOB_DIR="$RUNNER_TEMP/osfy-collection"
+          printf 'OSFY_TOOLS_DIR=%s\nJOB_DIR=%s\n' "$OSFY_TOOLS_DIR" "$JOB_DIR" >> "$GITHUB_ENV"
+          mkdir "$JOB_DIR" "$JOB_DIR/evidence"
+          {
+            date -u +%FT%TZ
+            uname -sm
+            cat /etc/os-release
+            printf 'Runner image %s %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            jq --version
+            df -PB1 "$RUNNER_TEMP"
+          } > "$JOB_DIR/evidence/environment.txt"
+          # Installer downloads and extracted binaries occupy about 0.55 GB.
+          free="$(df -PB1 "$RUNNER_TEMP" | awk 'NR==2 {print $4}')"
+          if (( free < 3221225472 )); then
+            echo "Installer workspace has $free bytes free; needs 3221225472 bytes." >&2
+            exit 1
+          fi
+          sha256sum -c SHA256SUMS
+          bash commands/install-tools.sh "$OSFY_TOOLS_DIR" > "$JOB_DIR/evidence/install.log" 2>&1
+          cp "$OSFY_TOOLS_DIR/TOOL_SHA256SUMS" "$JOB_DIR/evidence/"
+      - name: Acquire and scan the pinned image with the reader's command
+        shell: bash
+        run: |
+          bash "commands/scan-$CASE_ID.sh" "$JOB_DIR/cell" "$SCANNER"
+      - name: Execute reader queries, validate CycloneDX and record run provenance
+        shell: bash
+        run: |
+          evidence="$JOB_DIR/cell/evidence"
+          bash commands/inspect-sboms.sh "$evidence/$SCANNER.json" > "$evidence/observations.json"
+          python3 -m venv "$JOB_DIR/verify"
+          "$JOB_DIR/verify/bin/pip" --disable-pip-version-check --no-cache-dir install jsonschema==4.25.1
+          "$JOB_DIR/verify/bin/python" commands/validate-sbom.py "$evidence/$SCANNER.json" \
+            "$JOB_DIR/schemas" > "$evidence/schema-validation.json"
+          jq -n --arg case_id "$CASE_ID" --arg tool "$SCANNER" --arg run_id "$GITHUB_RUN_ID" \
+            --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg image "${ImageOS:-unknown}" --arg runner_version "${ImageVersion:-unknown}" --arg commit "$GITHUB_SHA" \
+            '{case:$case_id,tool:$tool,run_id:$run_id,run_url:$url,runner_image:$image,runner_version:$runner_version,commit:$commit}' \
+            > "$evidence/run.json"
+      - name: Stage scan evidence
+        if: always()
+        shell: bash
+        run: |
+          JOB_DIR="$RUNNER_TEMP/osfy-collection"
+          if [[ ! -d "$JOB_DIR/evidence" ]]; then mkdir -p "$JOB_DIR/evidence"; fi
+          if [[ -d "$JOB_DIR/cell/evidence" ]]; then cp "$JOB_DIR/cell/evidence/"* "$JOB_DIR/evidence/"; fi
+          python3 commands/stage-artifact.py "$JOB_DIR/evidence" "$JOB_DIR/upload"
+      - name: Upload available evidence, including preflight failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: osfy-${{ matrix.image }}-${{ matrix.scanner }}
+          path: ${{ runner.temp }}/osfy-collection/upload/
+          if-no-files-found: error
+          retention-days: 7

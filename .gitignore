@@ -1,0 +1,7 @@
+/tools/
+/run-*/
+/artifacts/
+/collected/
+__pycache__/
+*.tar
+*.tar.gz

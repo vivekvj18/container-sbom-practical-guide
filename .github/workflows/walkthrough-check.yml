@@ -1,0 +1,63 @@
+name: OSFY clean-machine walkthrough check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  walkthrough:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 16c78f10cce3b0fadb1af4d26378d11b41921c8d
+          persist-credentials: false
+      - name: Record clean environment and reviewed data commit
+        run: |
+          date -u +%FT%TZ
+          cat /etc/os-release
+          uname -sm
+          jq --version
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "16c78f10cce3b0fadb1af4d26378d11b41921c8d"
+      - name: Step 2 - integrity and component counts
+        run: |
+          trap 'rc=$?; printf "\nMANUSCRIPT_BLOCK_EXIT_STATUS=%s\n" "$rc"; exit "$rc"' EXIT
+          sha256sum -c SHA256SUMS
+          for f in outputs/arangodb/*.json; do
+            echo "$f"
+            jq -r '[.components[]? | recurse(.components[]?)] |
+              group_by(.type)[] | [.[0].type, length] | @tsv' "$f"
+          done
+      - name: Step 3 - ArangoDB inspection
+        run: |
+          trap 'rc=$?; printf "\nMANUSCRIPT_BLOCK_EXIT_STATUS=%s\n" "$rc"; exit "$rc"' EXIT
+          bash commands/inspect-sboms.sh outputs/arangodb/*.json \
+            | jq '{file, arangodb}'
+      - name: Step 4 - Spark inspection
+        run: |
+          trap 'rc=$?; printf "\nMANUSCRIPT_BLOCK_EXIT_STATUS=%s\n" "$rc"; exit "$rc"' EXIT
+          bash commands/inspect-sboms.sh outputs/spark/*.json \
+            | jq '{file, modules: (.spark_modules | length),
+                   spark_catalyst_4_3_0}'
+      - name: Composition declarations
+        run: |
+          trap 'rc=$?; printf "\nMANUSCRIPT_BLOCK_EXIT_STATUS=%s\n" "$rc"; exit "$rc"' EXIT
+          for f in outputs/{arangodb,spark}/*.json; do
+            echo "$f"
+            jq '.compositions // []' "$f"
+          done
+      - name: Step 2 - suggested Spark count repeat
+        run: |
+          trap 'rc=$?; printf "\nMANUSCRIPT_BLOCK_EXIT_STATUS=%s\n" "$rc"; exit "$rc"' EXIT
+          for f in outputs/spark/*.json; do
+            echo "$f"
+            jq -r '[.components[]? | recurse(.components[]?)] |
+              group_by(.type)[] | [.[0].type, length] | @tsv' "$f"
+          done

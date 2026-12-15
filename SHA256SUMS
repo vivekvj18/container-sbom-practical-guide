@@ -24,3 +24,4 @@ bcecded384c44a612b36c7a41d99b20caaacbbdf02ac8d9d382fbc03b0e2744c  ./outputs/spar
 8a7aa23d830542f17c3d747c524a6aced34b998da9e43c3a11c10d2aefe80252  ./results/clean-runner-provenance.csv
 f8e7b2f55394647de2efd6dcbeb55ad49f97b1ba5c624096e754a28564cf4305  ./results/component_counts.csv
 1a3a40158e4d75041fdc860c79f9722115371216caada4e106bee0d466838a6a  ./results/identification_results.csv
+3555bb65967a83e48681345c9f4e450f97a370dec9688da76eca31fee1edc2f7  ./.github/workflows/walkthrough-check.yml

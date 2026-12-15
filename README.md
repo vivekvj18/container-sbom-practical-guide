@@ -1,5 +1,19 @@
 # Container SBOM practical guide
 
+## Article Authors
+
+- Vivek Joshi
+- Diksha Gupta
+- Udit Tiwari
+- Prof. B Thangaraju
+
+International Institute of Information Technology Bangalore (IIIT-B).
+
+This repository accompanies our OSFY article,
+"What Your Container SBOM Might Be Missing — and How to Check",
+prepared under the guidance of Prof. B Thangaraju.
+
+
 Generate CycloneDX inventories for ArangoDB and Spark, then inspect package records, file records, Maven modules, source locators and composition declarations. The examples use the original pinned Linux/amd64 image content.
 
 | Software | Immutable Docker Hub reference |
